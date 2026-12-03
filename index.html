@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SKI LOG</title>
+<meta name="theme-color" content="#142b40">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SKI LOG">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f3f5f7;
+  color: #202a35;
+  font-family: -apple-system, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+header {
+  background: #142b40;
+  color: white;
+  padding: 24px 20px;
+  padding-top: calc(24px + env(safe-area-inset-top));
+}
+header h1 { margin: 0; letter-spacing: 2px; }
+header p { color: #c2d0db; font-size: 13px; }
+main { max-width: 650px; margin: auto; padding: 16px; }
+.card {
+  background: white; border-radius: 14px;
+  padding: 18px; margin-bottom: 14px;
+  box-shadow: 0 2px 8px #0000000a;
+}
+h2 { font-size: 17px; margin-top: 0; }
+label {
+  display: block; font-size: 13px;
+  font-weight: bold; margin: 14px 0 6px;
+}
+input, select, textarea {
+  width: 100%; padding: 12px;
+  border: 1px solid #d8dee5;
+  border-radius: 8px; font-size: 16px;
+  background: white;
+  font-family: inherit;
+}
+textarea { min-height: 75px; resize: vertical; }
+button {
+  border: 0; border-radius: 9px;
+  padding: 13px; font-size: 14px;
+  font-weight: bold; cursor: pointer;
+}
+.primary { background: #176b9b; color: white; width: 100%; margin-top: 16px; }
+.secondary { background: #e8eef3; color: #24445c; }
+.tabs { display: flex; gap: 7px; margin-bottom: 14px; }
+.tabs button { flex: 1; }
+.tabs .active { background: #176b9b; color: white; }
+.previous {
+  background: #eef5f9; padding: 14px;
+  border-radius: 10px; margin: 10px 0;
+}
+.previous strong { color: #176b9b; }
+.small { color: #687784; font-size: 12px; }
+.record { border-top: 1px solid #e8edf1; padding: 13px 0; }
+.tag {
+  display: inline-block; background: #e8f1f6;
+  color: #176b9b; padding: 4px 9px;
+  border-radius: 20px; font-size: 12px;
+}
+.hidden { display: none; }
+.meta { color: #687784; font-size: 12px; margin: 4px 0 0; }
+.danger { background: #fbeaea; color: #a33; padding: 8px 12px; font-size: 12px; }
+.link { background: #e8f1f6; color: #176b9b; padding: 9px 12px; font-size: 12px; margin-top: 4px; }
+.record-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.row { display: flex; gap: 8px; margin-top: 10px; }
+.row button { flex: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SKI LOG</h1>
+  <p>TRAINING & PERFORMANCE MANAGEMENT</p>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="active" onclick="showTab('training',this)">練習記録</button>
+    <button onclick="showTab('history',this)">練習履歴</button>
+  </div>
+
+  <section id="training">
+    <div class="card">
+      <h2>① 今日の練習</h2>
+      <label>練習日</label>
+      <input type="date" id="date">
+      <label>練習種目</label>
+      <select id="kind" onchange="showPrevious()">
+        <option>クラシカル</option>
+        <option>ダブルポール</option>
+        <option>ダイアゴナル</option>
+        <option>スケーティング</option>
+        <option>ランニング</option>
+        <option>インターバル</option>
+        <option>ウェイトトレーニング</option>
+        <option>その他</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <h2>② 前回の振り返り</h2>
+      <div id="previous" class="previous">
+        <p class="small">この種目の過去の記録はありません。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>③ 今日の目標</h2>
+      <label>今日の練習目的</label>
+      <textarea id="purpose" placeholder="なぜこの練習を行うのか"></textarea>
+      <label>具体的な目標</label>
+      <textarea id="goal" placeholder="何を達成するのか"></textarea>
+      <label>重点的に意識すること</label>
+      <textarea id="focus" placeholder="技術面・体力面の重点課題"></textarea>
+      <label>達成基準</label>
+      <input id="standard" placeholder="例：最後までフォームを維持する">
+    </div>
+
+    <div class="card">
+      <h2>④ 練習後の振り返り</h2>
+      <label>目標達成度（％）</label>
+      <input type="number" id="achievement" min="0" max="100" inputmode="numeric" placeholder="例：80">
+      <label>できたこと</label>
+      <textarea id="good" placeholder="うまくできたこと"></textarea>
+      <label>できなかったこと・課題</label>
+      <textarea id="bad" placeholder="改善が必要なこと"></textarea>
+      <label>できなかった原因</label>
+      <textarea id="cause" placeholder="なぜできなかったのか"></textarea>
+      <label>次回への改善点</label>
+      <textarea id="next" placeholder="次回の練習で何を変えるか"></textarea>
+      <label>練習時間（分）</label>
+      <input type="number" id="minutes" inputmode="numeric" placeholder="例：90">
+      <label>主観的なきつさ（RPE 1〜10）</label>
+      <input type="number" id="rpe" min="1" max="10" inputmode="numeric" placeholder="例：7">
+      <button class="primary" onclick="saveRecord()">記録を保存する</button>
+    </div>
+  </section>
+
+  <section id="history" class="hidden">
+    <div class="card">
+      <h2>練習履歴</h2>
+      <select id="filterKind" onchange="showHistory()" aria-label="種目で絞り込み">
+        <option value="">すべての種目</option>
+        <option>クラシカル</option>
+        <option>ダブルポール</option>
+        <option>ダイアゴナル</option>
+        <option>スケーティング</option>
+        <option>ランニング</option>
+        <option>インターバル</option>
+        <option>ウェイトトレーニング</option>
+        <option>その他</option>
+      </select>
+      <div id="summary" class="small" style="margin-top:10px"></div>
+      <div id="records"></div>
+    </div>
+    <div class="card">
+      <h2>データのバックアップ</h2>
+      <p class="small">記録はこの端末のブラウザ内に保存されます。機種変更や端末の初期化に備えて、定期的に書き出しておくと安心です。</p>
+      <div class="row">
+        <button class="secondary" onclick="exportData()">書き出す</button>
+        <button class="secondary" onclick="document.getElementById('importFile').click()">読み込む</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" class="hidden" onchange="importData(event)">
+    </div>
+  </section>
+</main>
+
+<script>
+let records = [];
+try { records = JSON.parse(localStorage.getItem("skiLog") || "[]"); } catch (e) { records = []; }
+// 削除用に、古い記録にもIDを付ける
+let needSave = false;
+records.forEach((r, i) => { if (!r.id) { r.id = Date.now() + "-" + i; needSave = true; } });
+if (needSave) { try { localStorage.setItem("skiLog", JSON.stringify(records)); } catch (e) {} }
+
+// 前回選んだ種目を覚えておく
+try {
+  const last = localStorage.getItem("skiLogKind");
+  const sel = document.getElementById("kind");
+  if (last && [...sel.options].some(o => o.value === last)) sel.value = last;
+} catch (e) {}
+
+function persist() {
+  try {
+    localStorage.setItem("skiLog", JSON.stringify(records));
+    return true;
+  } catch (e) {
+    alert("保存に失敗しました。端末の空き容量やブラウザの設定を確認してください。");
+    return false;
+  }
+}
+
+function todayStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+document.getElementById("date").value = todayStr();
+
+function carryOver() {
+  const kind = document.getElementById("kind").value;
+  const old = records.filter(r => r.kind === kind)
+    .sort((a,b) => b.date.localeCompare(a.date))[0];
+  if (!old || !old.next) return;
+  const focus = document.getElementById("focus");
+  if (focus.value.trim() && !confirm("「重点的に意識すること」を上書きしますか？")) return;
+  focus.value = old.next;
+}
+
+function showPrevious() {
+  const kind = document.getElementById("kind").value;
+  try { localStorage.setItem("skiLogKind", kind); } catch (e) {}
+  const old = records.filter(r => r.kind === kind)
+    .sort((a,b) => b.date.localeCompare(a.date))[0];
+
+  const area = document.getElementById("previous");
+
+  if (!old) {
+    area.innerHTML = '<p class="small">この種目の過去の記録はありません。</p>';
+    return;
+  }
+
+  area.innerHTML = `
+    <p class="small">前回：${escapeHTML(old.date)} ／ 達成度：${escapeHTML(old.achievement)}%</p>
+    <p><strong>できたこと</strong><br>${escapeHTML(old.good || "未記入")}</p>
+    <p><strong>前回の課題</strong><br>${escapeHTML(old.bad || "未記入")}</p>
+    <p><strong>次回への改善点</strong><br>${escapeHTML(old.next || "未記入")}</p>
+    <p><strong>前回の目的</strong><br>${escapeHTML(old.purpose || "未記入")}</p>
+    ${old.next ? '<button class="link" onclick="carryOver()">前回の改善点を「重点的に意識すること」に入れる</button>' : ""}
+  `;
+}
+
+function saveRecord() {
+  const get = id => document.getElementById(id).value.trim();
+  const achievement = Number(get("achievement"));
+  if (!get("goal") || get("achievement") === "" ||
+      !Number.isFinite(achievement) || achievement < 0 || achievement > 100) {
+    alert("目標と達成度（0〜100）を入力してください。");
+    return;
+  }
+
+  const record = {
+    id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+    date:get("date"), kind:get("kind"),
+    purpose:get("purpose"), goal:get("goal"),
+    focus:get("focus"), standard:get("standard"),
+    achievement, good:get("good"),
+    bad:get("bad"), cause:get("cause"),
+    next:get("next"), minutes:get("minutes"),
+    rpe:get("rpe")
+  };
+
+  records.push(record);
+  if (!persist()) { records.pop(); return; }
+  alert("練習記録を保存しました！");
+  clearReview();
+  showPrevious();
+}
+
+function clearReview() {
+  ["purpose","goal","focus","standard","achievement",
+   "good","bad","cause","next","minutes","rpe"]
+   .forEach(id => document.getElementById(id).value = "");
+}
+
+function showHistory() {
+  const area = document.getElementById("records");
+  const summary = document.getElementById("summary");
+  const kind = document.getElementById("filterKind").value;
+  const sorted = records
+    .filter(r => !kind || r.kind === kind)
+    .sort((a,b) => b.date.localeCompare(a.date));
+  if (!sorted.length) {
+    summary.textContent = "";
+    area.innerHTML = "<p>該当する記録がありません。</p>";
+    return;
+  }
+
+  const mins = sorted.reduce((s, r) => s + (Number(r.minutes) || 0), 0);
+  const avg = Math.round(sorted.reduce((s, r) => s + (Number(r.achievement) || 0), 0) / sorted.length);
+  summary.textContent = `${sorted.length}回 ／ 合計 ${mins}分 ／ 平均達成度 ${avg}%`;
+
+  area.innerHTML = sorted.map(r => {
+    const meta = [
+      r.minutes ? escapeHTML(r.minutes) + "分" : "",
+      r.rpe ? "RPE " + escapeHTML(r.rpe) : ""
+    ].filter(Boolean).join(" ／ ");
+    return `
+    <div class="record">
+      <div class="record-head">
+        <span class="tag">${escapeHTML(r.kind)}</span>
+        <button class="danger" onclick="deleteRecord('${escapeHTML(r.id)}')">削除</button>
+      </div>
+      <p><strong>${escapeHTML(r.date)}</strong></p>
+      ${meta ? `<p class="meta">${meta}</p>` : ""}
+      <p>目標：${escapeHTML(r.goal)}</p>
+      <p>達成度：${escapeHTML(r.achievement)}%</p>
+      <p>できたこと：${escapeHTML(r.good || "未記入")}</p>
+      <p>課題：${escapeHTML(r.bad || "未記入")}</p>
+      <p>次回：${escapeHTML(r.next || "未記入")}</p>
+    </div>`;
+  }).join("");
+}
+
+function deleteRecord(id) {
+  if (!confirm("この記録を削除しますか？（元に戻せません）")) return;
+  const backup = records;
+  records = records.filter(r => r.id !== id);
+  if (!persist()) { records = backup; return; }
+  showHistory();
+  showPrevious();
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+function showTab(tab,button) {
+  document.getElementById("training").classList.toggle("hidden",tab !== "training");
+  document.getElementById("history").classList.toggle("hidden",tab !== "history");
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+  if (tab === "history") showHistory();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(records, null, 2)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ski-log-" + todayStr() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data) || data.some(r => !r || typeof r.date !== "string" || typeof r.kind !== "string")) {
+        throw new Error("format");
+      }
+      const key = r => [r.date, r.kind, r.goal, r.achievement].join("|");
+      const seen = new Set(records.map(key));
+      const added = data.filter(r => !seen.has(key(r)));
+      const backup = records;
+      records = records.concat(added);
+      if (!persist()) { records = backup; return; }
+      alert(added.length + "件の記録を追加しました。");
+      showHistory();
+      showPrevious();
+    } catch (err) {
+      alert("読み込めませんでした。SKI LOGから書き出したファイルを選んでください。");
+    }
+  };
+  reader.readAsText(file);
+}
+
+showPrevious();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
